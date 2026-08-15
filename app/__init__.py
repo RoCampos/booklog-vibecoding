@@ -28,8 +28,7 @@ def create_app(test_config=None):
     login_manager.init_app(app)
     login_manager.login_view = "auth.login"
 
-    from .auth import bp as auth_bp
-    from .books import bp as books_bp
+    from .controllers import auth_bp, books_bp
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(books_bp)

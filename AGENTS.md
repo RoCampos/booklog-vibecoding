@@ -65,18 +65,18 @@ booklog/
 │   ├── extensions.py
 │   ├── models.py
 │   │
-│   ├── auth/
+│   ├── controllers/
 │   │   ├── __init__.py
-│   │   └── routes.py
-│   │
-│   ├── books/
-│   │   ├── __init__.py
-│   │   └── routes.py
+│   │   ├── auth.py
+│   │   └── books.py
 │   │
 │   ├── services/
+│   │   ├── __init__.py
 │   │   └── google_books.py
 │   │
 │   ├── templates/
+│   │   ├── auth/
+│   │   └── books/
 │   │
 │   └── static/
 │
@@ -121,7 +121,7 @@ Não instanciar extensões diretamente dentro das rotas.
 A aplicação segue o padrão MVC, mapeado para Flask da seguinte forma:
 
 - **Controller** → Blueprints `auth` e `books`
-  (`app/auth/routes.py`, `app/books/routes.py`)
+  (`app/controllers/auth.py`, `app/controllers/books.py`)
 
   Recebem requisições HTTP, validam formulários, orquestram os Models,
   escolhem a View a renderizar e realizam redirects.
