@@ -1,6 +1,7 @@
 import re
 
 from flask import Blueprint, flash, redirect, render_template, request, url_for
+from flask_login import current_user, login_user, logout_user
 
 from ..extensions import db
 from ..models import User
@@ -46,3 +47,31 @@ def register():
         return redirect(url_for("index"))
 
     return render_template("auth/register.html")
+
+
+@bp.route("/login", methods=["GET", "POST"])
+def login():
+    if current_user.is_authenticated:
+        return redirect(url_for("index"))
+
+    if request.method == "POST":
+        email = request.form.get("email", "").strip()
+        password = request.form.get("password", "")
+
+        user = User.query.filter_by(email=email).first()
+        if user is None or not user.check_password(password):
+            flash("Email ou senha inválidos.", "error")
+            return render_template("auth/login.html"), 401
+
+        login_user(user)
+        flash(f"Bem-vindo, {user.name}!", "success")
+        return redirect(url_for("index"))
+
+    return render_template("auth/login.html")
+
+
+@bp.route("/logout", methods=["POST"])
+def logout():
+    logout_user()
+    flash("Você saiu da sua conta.", "success")
+    return redirect(url_for("index"))

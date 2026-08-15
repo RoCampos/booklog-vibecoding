@@ -70,3 +70,50 @@ def test_register_invalid_email_rejected(app, client):
 
     with app.app_context():
         assert _count_users() == 0
+
+
+def test_login_page_returns_200(client):
+    response = client.get("/login")
+    assert response.status_code == 200
+
+
+def test_login_valid_credentials_authenticates(client, user):
+    response = client.post(
+        "/login", data={"email": "ana@example.com", "password": "secret123"}
+    )
+    assert response.status_code == 302
+    assert response.headers["Location"].endswith("/")
+
+    with client.session_transaction() as session:
+        assert session["_user_id"] == str(user.id)
+
+
+def test_login_wrong_password_rejected(client, user):
+    response = client.post(
+        "/login", data={"email": "ana@example.com", "password": "wrongpass1"}
+    )
+    assert response.status_code == 401
+
+    with client.session_transaction() as session:
+        assert "_user_id" not in session
+
+
+def test_login_unknown_email_rejected(client):
+    response = client.post(
+        "/login", data={"email": "naoexiste@example.com", "password": "secret123"}
+    )
+    assert response.status_code == 401
+
+    with client.session_transaction() as session:
+        assert "_user_id" not in session
+
+
+def test_logout_clears_session(client, user):
+    client.post("/login", data={"email": "ana@example.com", "password": "secret123"})
+
+    response = client.post("/logout")
+    assert response.status_code == 302
+    assert response.headers["Location"].endswith("/")
+
+    with client.session_transaction() as session:
+        assert "_user_id" not in session

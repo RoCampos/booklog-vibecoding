@@ -27,6 +27,8 @@ def create_app(test_config=None):
     db.init_app(app)
     login_manager.init_app(app)
     login_manager.login_view = "auth.login"
+    login_manager.login_message = "Faça login para acessar esta página."
+    login_manager.login_message_category = "error"
 
     from .controllers import auth_bp, books_bp
 

@@ -9,6 +9,17 @@
 <body>
     <header>
         <h1><a href="{{ url_for('index') }}">BookLog</a></h1>
+        <nav>
+            {% if current_user.is_authenticated %}
+                <span>{{ current_user.name }}</span>
+                <form method="post" action="{{ url_for('auth.logout') }}">
+                    <button type="submit">Sair</button>
+                </form>
+            {% else %}
+                <a href="{{ url_for('auth.login') }}">Entrar</a>
+                <a href="{{ url_for('auth.register') }}">Cadastrar-se</a>
+            {% endif %}
+        </nav>
     </header>
     <main>
         {% with messages = get_flashed_messages(with_categories=true) %}
