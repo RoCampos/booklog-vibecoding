@@ -116,7 +116,50 @@ Não instanciar extensões diretamente dentro das rotas.
 
 ---
 
-## 5. Blueprints
+## 5. Padrão arquitetural MVC
+
+A aplicação segue o padrão MVC, mapeado para Flask da seguinte forma:
+
+- **Controller** → Blueprints `auth` e `books`
+  (`app/auth/routes.py`, `app/books/routes.py`)
+
+  Recebem requisições HTTP, validam formulários, orquestram os Models,
+  escolhem a View a renderizar e realizam redirects.
+
+  Não devem:
+
+  - conter SQL embutido além de consultas simples de apresentação;
+  - realizar chamadas HTTP externas diretamente (utilizar o Service).
+
+- **Model** → `app/models.py`
+
+  Classes de domínio (User, Reading) mapeadas com SQLAlchemy.
+
+  Responsabilidades:
+
+  - persistência e regras de negócio ligadas aos dados.
+
+  Não devem:
+
+  - importar `request`, `redirect` ou outras entidades de HTTP;
+  - renderizar templates.
+
+- **View** → `app/templates/` + `app/static/`
+
+  Apenas apresentação (Jinja2 e assets).
+
+  Regras:
+
+  - acessar dados somente pelas variáveis fornecidas pelo Controller;
+  - evitar lógica de negócio nos templates.
+
+- **Service** (exceção ao MVC) → `app/services/google_books.py`
+
+  Única camada autorizada a comunicar-se com a Google Books API.
+
+---
+
+## 6. Blueprints (Controllers)
 
 Separar as funcionalidades utilizando Blueprints.
 
@@ -138,7 +181,7 @@ Evitar colocar todas as rotas em um único arquivo.
 
 ---
 
-## 6. Banco de dados
+## 7. Banco de dados
 
 Utilizar:
 
@@ -150,7 +193,7 @@ Não utilizar o banco da Google Books API como fonte de persistência.
 
 ---
 
-## 7. Modelo User
+## 8. Modelo User
 
 O modelo User deve possuir inicialmente:
 
@@ -170,7 +213,7 @@ Não adicionar campos sem necessidade.
 
 ---
 
-## 8. Modelo Reading
+## 9. Modelo Reading
 
 O modelo Reading representa um livro registrado como lido por um usuário.
 
@@ -198,7 +241,7 @@ Utilizar uma restrição de unicidade equivalente a:
 
 ---
 
-## 9. Autenticação
+## 10. Autenticação
 
 Utilizar Flask-Login.
 
@@ -218,7 +261,7 @@ proprietário de um registro.
 
 ---
 
-## 10. Autorização
+## 11. Autorização
 
 Ao consultar, editar ou excluir um Reading, verificar se o registro pertence
 ao usuário autenticado.
@@ -239,7 +282,7 @@ Um usuário nunca pode:
 
 ---
 
-## 11. Senhas
+## 12. Senhas
 
 Nunca armazenar senhas em texto puro.
 
@@ -259,7 +302,7 @@ Nunca registrar senhas em:
 
 ---
 
-## 12. Google Books API
+## 13. Google Books API
 
 Toda comunicação com a Google Books API deve ficar isolada em:
 
@@ -279,7 +322,7 @@ Google Books API
 
 ---
 
-## 13. Dados retornados pela Google Books API
+## 14. Dados retornados pela Google Books API
 
 O restante da aplicação não deve depender diretamente da estrutura JSON
 completa retornada pela API.
@@ -308,7 +351,7 @@ Não assumir que todos os livros possuem:
 
 ---
 
-## 14. Configuração
+## 15. Configuração
 
 Dados sensíveis e configurações devem utilizar variáveis de ambiente.
 
@@ -326,7 +369,7 @@ Criar `.env.example` quando necessário.
 
 ---
 
-## 15. Templates
+## 16. Templates
 
 Utilizar templates Jinja2.
 
@@ -342,7 +385,7 @@ Evitar duplicação de HTML entre páginas.
 
 ---
 
-## 16. Rotas previstas
+## 17. Rotas previstas
 
 Inicialmente considerar:
 
@@ -362,7 +405,7 @@ Não criar endpoints adicionais sem necessidade.
 
 ---
 
-## 17. Regras HTTP
+## 18. Regras HTTP
 
 GET:
 
@@ -389,7 +432,7 @@ POST
 
 ---
 
-## 18. Tratamento de erros
+## 19. Tratamento de erros
 
 A aplicação deve tratar adequadamente:
 
@@ -406,7 +449,7 @@ Evitar apresentar stack traces ao usuário final.
 
 ---
 
-## 19. Testes
+## 20. Testes
 
 Utilizar pytest.
 
@@ -438,7 +481,7 @@ Utilizar mocks ou respostas simuladas.
 
 ---
 
-## 20. Procedimento antes de modificar código
+## 21. Procedimento antes de modificar código
 
 Antes de implementar uma funcionalidade:
 
@@ -452,7 +495,7 @@ Não iniciar grandes refatorações sem solicitação.
 
 ---
 
-## 21. Procedimento após modificar código
+## 22. Procedimento após modificar código
 
 Depois da implementação:
 
@@ -468,7 +511,7 @@ Se algum teste falhar, investigar antes de considerar a tarefa concluída.
 
 ---
 
-## 22. Escopo das alterações
+## 23. Escopo das alterações
 
 Modificar somente arquivos relacionados à tarefa atual.
 
@@ -485,7 +528,7 @@ Se identificar uma melhoria fora do escopo, apenas mencioná-la.
 
 ---
 
-## 23. Simplicidade
+## 24. Simplicidade
 
 Este é um projeto pequeno.
 
@@ -507,7 +550,7 @@ Service dedicado.
 
 ---
 
-## 24. Dependências
+## 25. Dependências
 
 Antes de adicionar uma biblioteca:
 
@@ -519,7 +562,7 @@ Não instalar bibliotecas apenas para resolver operações triviais.
 
 ---
 
-## 25. Git
+## 26. Git
 
 Cada funcionalidade deve produzir mudanças pequenas e coerentes.
 
@@ -537,7 +580,7 @@ Não realizar commit automaticamente, a menos que solicitado.
 
 ---
 
-## 26. Prioridade das regras
+## 27. Prioridade das regras
 
 Ao tomar decisões, seguir esta ordem:
 

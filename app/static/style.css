@@ -1,0 +1,28 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: sans-serif;
+    color: #222;
+    background: #fafafa;
+}
+
+header {
+    background: #2c3e50;
+    padding: 1rem 1.5rem;
+}
+
+header h1 {
+    margin: 0;
+}
+
+header a {
+    color: #fff;
+    text-decoration: none;
+}
+
+main {
+    padding: 1.5rem;
+}
