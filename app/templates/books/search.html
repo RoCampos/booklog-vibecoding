@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Buscar livros - BookLog{% endblock %}
+
+{% block content %}
+<h2>Buscar livros</h2>
+
+<form method="get" action="{{ url_for('books.search') }}">
+    <input
+        type="text"
+        name="q"
+        value="{{ query }}"
+        placeholder="Título, autor ou ISBN"
+        required
+    >
+    <button type="submit">Buscar</button>
+</form>
+
+{% if query and results is not none %}
+    {% if results %}
+        <ul class="book-results">
+        {% for book in results %}
+            <li class="book-card">
+                {% if book.thumbnail_url %}
+                    <img src="{{ book.thumbnail_url }}" alt="Capa de {{ book.title }}">
+                {% endif %}
+                <div>
+                    <h3>{{ book.title }}</h3>
+                    <p class="book-authors">
+                        {{ book.authors | join(", ") if book.authors else "Autor desconhecido" }}
+                    </p>
+                    {% if book.published_date %}
+                        <p class="book-date">{{ book.published_date }}</p>
+                    {% endif %}
+                    {% if book.description %}
+                        <p class="book-description">{{ book.description[:300] }}...</p>
+                    {% endif %}
+                </div>
+            </li>
+        {% endfor %}
+        </ul>
+    {% else %}
+        <p>Nenhum livro encontrado para "{{ query }}".</p>
+    {% endif %}
+{% endif %}
+{% endblock %}

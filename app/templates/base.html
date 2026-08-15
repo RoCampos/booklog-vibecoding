@@ -10,6 +10,7 @@
     <header>
         <h1><a href="{{ url_for('index') }}">BookLog</a></h1>
         <nav>
+            <a href="{{ url_for('books.search') }}">Buscar livros</a>
             {% if current_user.is_authenticated %}
                 <span>{{ current_user.name }}</span>
                 <form method="post" action="{{ url_for('auth.logout') }}">

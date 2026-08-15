@@ -17,6 +17,7 @@ def create_app(test_config=None):
             "DATABASE_URL", "sqlite:///booklog.db"
         ),
         SQLALCHEMY_TRACK_MODIFICATIONS=False,
+        GOOGLE_BOOKS_API_KEY=os.environ.get("GOOGLE_BOOKS_API_KEY"),
     )
 
     if test_config is not None:
