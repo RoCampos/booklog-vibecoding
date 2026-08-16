@@ -35,6 +35,20 @@
                     {% if book.description %}
                         <p class="book-description">{{ book.description[:300] }}...</p>
                     {% endif %}
+                    {% if current_user.is_authenticated %}
+                        {% if book.volume_id in read_ids %}
+                            <span class="book-read-badge">Lido ✓</span>
+                        {% else %}
+                            <form method="post" action="{{ url_for('books.register_read', volume_id=book.volume_id) }}" class="register-read">
+                                <input type="hidden" name="title" value="{{ book.title }}">
+                                <input type="hidden" name="authors" value="{{ book.authors | join(', ') if book.authors else '' }}">
+                                <input type="hidden" name="thumbnail_url" value="{{ book.thumbnail_url }}">
+                                <label for="comment-{{ book.volume_id }}">Comentário (opcional):</label>
+                                <textarea name="comment" id="comment-{{ book.volume_id }}" rows="2"></textarea>
+                                <button type="submit">Marcar como lido</button>
+                            </form>
+                        {% endif %}
+                    {% endif %}
                 </div>
             </li>
         {% endfor %}

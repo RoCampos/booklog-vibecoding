@@ -2,7 +2,7 @@ import requests
 import pytest
 
 from app.services import google_books
-from app.services.google_books import GoogleBooksError, search_books
+from app.services.google_books import GoogleBooksError, get_book, search_books
 
 
 class FakeResponse:
@@ -107,3 +107,38 @@ def test_search_invalid_json_raises(app, monkeypatch):
     with app.app_context():
         with pytest.raises(GoogleBooksError):
             search_books("teste")
+
+
+def test_get_book_returns_normalized_volume(app, monkeypatch):
+    _patch_get(monkeypatch, FakeResponse(200, _make_item()))
+
+    with app.app_context():
+        book = get_book("vol_1")
+
+    assert book == {
+        "volume_id": "vol_1",
+        "title": "Livro Teste",
+        "authors": ["Autor A", "Autor B"],
+        "description": "Descrição do livro.",
+        "thumbnail_url": "https://ex.com/capa.jpg",
+        "published_date": "2020",
+    }
+
+
+def test_get_book_http_error_raises(app, monkeypatch):
+    _patch_get(monkeypatch, FakeResponse(404, {}))
+
+    with app.app_context():
+        with pytest.raises(GoogleBooksError):
+            get_book("inexistente")
+
+
+def test_get_book_connection_error_raises(app, monkeypatch):
+    def raise_error(*args, **kwargs):
+        raise requests.ConnectionError("sem conexão")
+
+    monkeypatch.setattr(google_books.requests, "get", raise_error)
+
+    with app.app_context():
+        with pytest.raises(GoogleBooksError):
+            get_book("vol_1")

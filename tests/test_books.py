@@ -1,6 +1,8 @@
 import pytest
 
 from app.controllers import books as books_controller
+from app.extensions import db
+from app.models import Reading
 from app.services.google_books import GoogleBooksError
 
 SAMPLE_BOOKS = [
@@ -51,6 +53,23 @@ def test_search_renders_results(client, monkeypatch):
     assert "Livro Dois" in body
 
 
+def test_search_shows_lido_badge_for_read_books(client, user, monkeypatch):
+    client.post("/login", data={"email": "ana@example.com", "password": "secret123"})
+
+    client.post(
+        "/books/vol_1/read",
+        data={"title": "Livro Um", "authors": "", "thumbnail_url": "", "comment": ""},
+    )
+
+    monkeypatch.setattr(books_controller, "search_books", lambda q: SAMPLE_BOOKS)
+    response = client.get("/books/search", query_string={"q": "livro"})
+    body = response.get_data(as_text=True)
+
+    assert "Lido \u2713" in body
+    assert "Livro Um" in body
+    assert "Livro Dois" in body
+
+
 def test_search_no_results_message(client, monkeypatch):
     monkeypatch.setattr(books_controller, "search_books", lambda q: [])
 
@@ -72,3 +91,58 @@ def test_search_api_error_flashes(client, monkeypatch):
 
     assert response.status_code == 200
     assert "Não foi possível consultar a Google Books" in body
+
+
+REGISTER_DATA = {
+    "title": "Livro Teste",
+    "authors": "Autor A",
+    "thumbnail_url": "https://ex.com/capa.jpg",
+    "comment": "Muito bom",
+}
+
+
+def test_register_read_success(client, user):
+    client.post("/login", data={"email": "ana@example.com", "password": "secret123"})
+
+    response = client.post(
+        "/books/vol_1/read",
+        data=REGISTER_DATA,
+    )
+    assert response.status_code == 302
+
+    with client.application.app_context():
+        reading = Reading.query.filter_by(google_volume_id="vol_1").first()
+        assert reading is not None
+        assert reading.title == "Livro Teste"
+        assert reading.user_id == user.id
+        assert reading.comment == "Muito bom"
+
+
+def test_register_read_duplicate(client, user):
+    client.post("/login", data={"email": "ana@example.com", "password": "secret123"})
+
+    client.post("/books/vol_1/read", data=REGISTER_DATA)
+    response = client.post("/books/vol_1/read", data=REGISTER_DATA)
+    assert response.status_code == 302
+
+    with client.application.app_context():
+        assert Reading.query.filter_by(google_volume_id="vol_1").count() == 1
+
+
+def test_register_read_unauthenticated(client):
+    response = client.post("/books/vol_1/read", data=REGISTER_DATA)
+    assert response.status_code == 302
+    assert "/login" in response.headers["Location"]
+
+
+def test_register_read_missing_title(client, user):
+    client.post("/login", data={"email": "ana@example.com", "password": "secret123"})
+
+    response = client.post(
+        "/books/vol_1/read",
+        data={"title": "", "authors": "", "thumbnail_url": "", "comment": ""},
+    )
+    assert response.status_code == 302
+
+    with client.application.app_context():
+        assert Reading.query.filter_by(google_volume_id="vol_1").first() is None
