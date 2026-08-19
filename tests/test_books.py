@@ -2,7 +2,7 @@ import pytest
 
 from app.controllers import books as books_controller
 from app.extensions import db
-from app.models import Reading
+from app.models import Reading, User
 from app.services.google_books import GoogleBooksError
 
 SAMPLE_BOOKS = [
@@ -146,3 +146,63 @@ def test_register_read_missing_title(client, user):
 
     with client.application.app_context():
         assert Reading.query.filter_by(google_volume_id="vol_1").first() is None
+
+
+def test_library_unauthenticated(client):
+    response = client.get("/library")
+    assert response.status_code == 302
+    assert "/login" in response.headers["Location"]
+
+
+def test_library_empty(client, user):
+    client.post("/login", data={"email": "ana@example.com", "password": "secret123"})
+
+    response = client.get("/library")
+    body = response.get_data(as_text=True)
+
+    assert response.status_code == 200
+    assert "Nenhum livro registrado" in body
+
+
+def test_library_shows_readings(client, user):
+    client.post("/login", data={"email": "ana@example.com", "password": "secret123"})
+
+    client.post(
+        "/books/vol_1/read",
+        data={"title": "Livro Um", "authors": "Autor A", "thumbnail_url": "", "comment": "Bom"},
+    )
+
+    response = client.get("/library")
+    body = response.get_data(as_text=True)
+
+    assert response.status_code == 200
+    assert "Livro Um" in body
+    assert "Autor A" in body
+    assert "Bom" in body
+
+
+def test_library_isolation(app, client, user):
+    with app.app_context():
+        other = User(name="Bruno", email="bruno@example.com")
+        other.set_password("secret123")
+        db.session.add(other)
+        db.session.commit()
+
+        reading = Reading(
+            user_id=other.id,
+            google_volume_id="vol_99",
+            title="Livro Outro",
+            authors=None,
+            thumbnail_url=None,
+            comment=None,
+        )
+        db.session.add(reading)
+        db.session.commit()
+
+    client.post("/login", data={"email": "ana@example.com", "password": "secret123"})
+
+    response = client.get("/library")
+    body = response.get_data(as_text=True)
+
+    assert response.status_code == 200
+    assert "Livro Outro" not in body

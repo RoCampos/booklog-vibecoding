@@ -8,6 +8,17 @@ from ..services.google_books import GoogleBooksError, get_book, search_books
 bp = Blueprint("books", __name__)
 
 
+@bp.route("/library")
+@login_required
+def library():
+    readings = (
+        Reading.query.filter_by(user_id=current_user.id)
+        .order_by(Reading.read_at.desc())
+        .all()
+    )
+    return render_template("books/library.html", readings=readings)
+
+
 @bp.route("/books/search")
 def search():
     query = request.args.get("q", "").strip()

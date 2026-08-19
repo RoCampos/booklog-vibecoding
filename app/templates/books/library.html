@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}Minha biblioteca - BookLog{% endblock %}
+
+{% block content %}
+<h2>Minha biblioteca</h2>
+
+{% if readings %}
+    <ul class="book-results">
+    {% for reading in readings %}
+        <li class="book-card">
+            {% if reading.thumbnail_url %}
+                <img src="{{ reading.thumbnail_url }}" alt="Capa de {{ reading.title }}">
+            {% endif %}
+            <div>
+                <h3>{{ reading.title }}</h3>
+                <p class="book-authors">
+                    {{ reading.authors if reading.authors else "Autor desconhecido" }}
+                </p>
+                <p class="book-date">Lido em {{ reading.read_at.strftime("%d/%m/%Y") }}</p>
+                {% if reading.comment %}
+                    <p class="book-description">{{ reading.comment }}</p>
+                {% endif %}
+            </div>
+        </li>
+    {% endfor %}
+    </ul>
+{% else %}
+    <p>Nenhum livro registrado. <a href="{{ url_for('books.search') }}">Busque livros</a> para começar.</p>
+{% endif %}
+{% endblock %}
